@@ -1,0 +1,55 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+
+{% block title %}Batch Detail - Google Search Extractor{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div>
+        <h1 class="h2 mb-0">Batch Detail</h1>
+        <small class="text-muted" id="batch-id-display">ID: {{ batch_id }}</small>
+    </div>
+    <a href="{% url 'google_search_extractor:dashboard' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4"><div class="card text-center"><div class="card-body"><h5 class="card-title">Overall Status</h5><p class="card-text fs-4" id="batch-aggregate-status">--</p></div></div></div>
+    <div class="col-md-4"><div class="card text-center"><div class="card-body"><h5 class="card-title">Total URLs Found</h5><p class="card-text fs-4" id="batch-total-urls">--</p></div></div></div>
+    <div class="col-md-4"><div class="card text-center"><div class="card-body"><h5 class="card-title">Actions</h5><a id="export-batch-csv-link" href="#" class="btn btn-success disabled"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Export All to CSV</a></div></div></div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header"><h5 class="mb-0">Jobs in this Batch</h5></div>
+    <div class="card-body">
+        <div id="loading-spinner" class="text-center p-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2 text-muted">Loading job details...</p>
+        </div>
+        <div id="job-list-container" class="table-responsive" style="display:none;">
+            <table class="table table-hover align-middle">
+                <thead class="table-light"><tr><th>Keyword</th><th>Status</th><th>URLs Found</th><th>Actions</th></tr></thead>
+                <tbody id="job-list-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="jobResultsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Results for: <span id="modal-keyword"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modal-body-content"></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/custom/batch-detail.js' %}"></script>
+{% endblock %}

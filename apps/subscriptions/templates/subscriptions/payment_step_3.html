@@ -1,0 +1,50 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+
+{% block title %}Step 3: Confirmation{% endblock %}
+
+{% block content %}
+<style>
+    body { font-family: Arial, sans-serif; background-color: #f4f4f9; }
+    .payment-container { max-width: 800px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .steps { display: flex; justify-content: space-around; margin-bottom: 30px; }
+    .step { text-align: center; }
+    .step .number { width: 40px; height: 40px; line-height: 40px; border-radius: 50%; background: #eee; color: #888; display: inline-block; font-size: 20px; }
+    .step.active .number { background: #a020f0; color: #fff; }
+    .thank-you-msg h2 { font-size: 32px; color: #28a745; }
+    .thank-you-msg .icon { font-size: 50px; color: #28a745; }
+    .order-summary { display: flex; justify-content: space-around; text-align: left; margin-top: 30px; flex-wrap: wrap; gap: 20px; }
+    .download-btn { background-color: #a020f0; color: white; border: none; padding: 12px 30px; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 30px; }
+</style>
+
+<div class="payment-container">
+    <h3>3 easy steps to upgrade your account</h3>
+    <div class="steps">
+        <div class="step"><span class="number">1</span><p>Billing information</p></div>
+        <div class="step"><span class="number">2</span><p>Payment information</p></div>
+        <div class="step active"><span class="number">3</span><p>Confirmation</p></div>
+    </div>
+
+    <div class="thank-you-msg">
+        <div class="icon">&#10004;</div>
+        <h2>Thank You!</h2>
+        <p>Your Payment was successful.</p>
+    </div>
+
+    <div class="order-summary">
+        <div>
+            <h4>Order Summary</h4>
+            <p>{{ plan_name }}</p>
+            <p>{{ order_summary }}</p>
+        </div>
+        <div>
+            <h4>Account Upgrade Info</h4>
+            <p>Add on Features</p>
+            <p>Next Billing date: {{ next_billing_date }}</p>
+        </div>
+    </div>
+
+    <p>A Copy of this receipt has been sent to your email.</p>
+    <button class="download-btn">Download Invoice</button>
+</div>
+{% endblock %}

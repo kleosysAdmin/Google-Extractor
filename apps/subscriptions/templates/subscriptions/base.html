@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Google Extractor{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- DataTables CSS for Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        /* NEW: Custom rule for subtle table borders */
+        /* This applies to all tables with the .table class */
+        .table td, .table th {
+            border: 1px solid rgba(0, 0, 0, 0.075);
+        }
+
+        .navbar-nav .nav-link.active-page {
+            color: #ffffff !important;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================== -->
+    <!-- NEW: Top Navigation Bar (Replaces the old sidebar)       -->
+    <!-- ======================================================== -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'google_search_extractor:dashboard' %}">
+                <i class="bi bi-robot me-2"></i> Extractor Suite Admin
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'subscriptions:admin_dashboard' %}"><i class="bi bi-house-door me-1"></i> Admin Dashboard</a>
+                    </li>
+                    
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main content container now uses standard Bootstrap padding -->
+    <main class="container mt-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ======================================================== -->
+    <!-- NEW: JS Library Includes (jQuery is first, then others)  -->
+    <!-- ======================================================== -->
+    <!-- jQuery (required for DataTables) -->
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Block for your custom page-specific scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Get the current page's URL path
+            const currentPath = window.location.pathname;
+
+            // Find all the links in the main navigation
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+
+            // Loop through each link
+            navLinks.forEach(link => {
+                // Get the href attribute of the link
+                const linkPath = link.getAttribute('href');
+
+                // Check if the current page's path exactly matches the link's path.
+                // For the root path '/', we need an exact match.
+                // For other paths, we can check if the current path starts with the link's path.
+                if ((currentPath === linkPath) || (linkPath !== '/' && currentPath.startsWith(linkPath))) {
+                    // If it's a match, add our custom 'active-page' class
+                    link.classList.add('active-page');
+                } else {
+                    // Otherwise, ensure it doesn't have the class
+                    link.classList.remove('active-page');
+                }
+            });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

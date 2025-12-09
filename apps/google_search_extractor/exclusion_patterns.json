@@ -1,0 +1,36 @@
+{
+  "excluded_domains": [
+    "justdial.com", "sulekha.com", "indiamart.com", "tradeindia.com",
+    "yellowpages.com", "yell.com", "hibu.com", "thomsonlocal.com",
+    "192.com", "locallife.co.uk", "manta.com", "foursquare.com",
+    "kompass.com", "bbb.org", "trustpilot.com", "brownbook.net",
+    "tuugo.com", "cylex.com", "olx.com", "hotfrog.com",
+    "clutch.co", "g2.com", "angel.co", "zoominfo.com",
+    "europages.com", "exportersindia.com", "globalsources.com",
+    "alibaba.com", "infobel.com", "yalwa.com", "tradeford.com",
+    "jasminedirectory.com", "b2bmap.com", "guiasenior.com",
+    "zaubacorp.com", "goodfirms.co", "themanifest.com",
+    "upwork.com", "freelancer.com", "fiverr.com", "glassdoor.com",
+    "ambitionbox.com", "naukri.com", "linkedin.com", "facebook.com",
+    "instagram.com", "twitter.com", "youtube.com", "pinterest.com"
+  ],
+  "excluded_keywords_in_title": [
+    "top 10", "top 20", "top 50", "top 100",
+    "best companies", "popular companies", "leading companies",
+    "list of", "reviews of", "directory of", "companies in",
+    "best web developers", "top web designers"
+  ],
+  "excluded_keywords_in_description": [
+    "here is a list of", "we have curated a list", "find the best",
+    "compare top", "directory of", "ranking of", "top-rated",
+    "client reviews", "browse our list", "explore our directory"
+  ],
+  "excluded_path_segments": [
+    "/top-", "/best-", "/list-", "/reviews/", "/directory/", "/article/", "/blog/"
+  ],
+  "heuristic_thresholds": {
+    "max_url_path_depth": 5,
+    "max_subdomain_count": 3,
+    "query_similarity_threshold": 0.6
+  }
+}

@@ -1,0 +1,13 @@
+{% extends 'google_search_extractor/base.html' %}
+{% block content %}
+<h2>Bulk Company Search</h2>
+<form method="post" enctype="multipart/form-data" id="bulk-search-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Start Bulk Search</button>
+</form>
+
+<div id="loading-indicator" style="display: none;">
+    <p>Uploading and starting bulk search, please wait...</p>
+</div>
+{% endblock %}

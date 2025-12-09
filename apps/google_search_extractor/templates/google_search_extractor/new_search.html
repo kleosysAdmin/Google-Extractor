@@ -1,0 +1,208 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+{% block title %}New Search - Google Extractor Suite{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <h1 class="h2">Create New Search</h1>
+    <div>
+        <a href="{% url 'combined_file_download:dashboard' %}" class="btn btn-outline-success me-3">
+            <i class="bi bi-eye me-1"></i> View Combined Downloads
+        </a>
+        <a href="{% url 'google_search_extractor:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" id="searchTypeTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="single-search-tab" data-bs-toggle="tab"
+                    data-bs-target="#single-search-pane" type="button" role="tab" aria-controls="single-search-pane"
+                    aria-selected="true">
+                    <i class="bi bi-cursor-text me-1"></i> Single Search
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="bulk-search-tab" data-bs-toggle="tab" data-bs-target="#bulk-search-pane"
+                    type="button" role="tab" aria-controls="bulk-search-pane" aria-selected="false">
+                    <i class="bi bi-files me-1"></i> Bulk Search
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="all-extractors-tab" data-bs-toggle="tab"
+                    data-bs-target="#all-extractors-pane" type="button" role="tab" aria-controls="all-extractors-pane"
+                    aria-selected="false">
+                    <i class="bi bi-rocket-takeoff me-1"></i> All Extractors (Single File)
+                </button>
+            </li>
+
+        </ul>
+    </div>
+    <div class="card-body">
+        <!-- Extractor Type Selection -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <label for="extractor-type" class="form-label fw-bold">Select Extractor Type</label>
+                <select class="form-select" id="extractor-type">
+                    <option value="all">All Extractors (Search + GMB + Company)</option>
+                    <option value="search">Google Search Extractor</option>
+                    <option value="gmb">Google My Business Extractor</option>
+                    <option value="company">Company Extractor</option>
+                </select>
+                <div class="form-text">Choose which extractor(s) to use for this search</div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="searchTypeTabContent">
+            <!-- SINGLE SEARCH PANE -->
+            <div class="tab-pane fade show active" id="single-search-pane" role="tabpanel"
+                aria-labelledby="single-search-tab" tabindex="0">
+                <p>Create a single search job. You will be redirected to the job's detail page upon creation.</p>
+                <form id="single-search-form">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="single-keyword-input" class="form-label">Search Query/Keyword</label>
+                        <input type="text" class="form-control form-control-lg" id="single-keyword-input"
+                            placeholder="e.g., 'plumbers in new york' or 'Tata Consultancy Services'" required>
+                    </div>
+
+                    <!-- Additional fields for specific extractors -->
+                    <div id="company-extractor-fields" class="extractor-specific-fields" style="display: none;">
+                        <div class="mb-3">
+                            <label for="max-results" class="form-label">Max Search Results</label>
+                            <input type="number" class="form-control" id="max-results" value="50" min="1" max="200">
+                        </div>
+                    </div>
+
+                    <div id="gmb-extractor-fields" class="extractor-specific-fields" style="display: none;">
+                        <div class="mb-3">
+                            <label for="gmb-location" class="form-label">Location (Optional)</label>
+                            <input type="text" class="form-control" id="gmb-location"
+                                placeholder="e.g., 'New York, NY'">
+                        </div>
+                    </div>
+
+                    <div id="single-form-error-alert" class="alert alert-danger d-none" role="alert"></div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary" id="start-single-search-btn">
+                            <span id="single-submit-spinner" class="spinner-border spinner-border-sm d-none"
+                                role="status" aria-hidden="true"></span>
+                            <i class="bi bi-play-circle me-1"></i> Start Single Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- BULK SEARCH PANE -->
+            <div class="tab-pane fade" id="bulk-search-pane" role="tabpanel" aria-labelledby="bulk-search-tab"
+                tabindex="0">
+                <p>Create multiple search jobs from a list of keywords or a file.</p>
+                <form id="bulk-search-form">
+                    <div class="mb-3">
+                        <label for="keywords-input" class="form-label">Keywords/Queries</label>
+                        <textarea class="form-control" id="keywords-input" name="keywords" rows="6"
+                            placeholder="Enter keywords or company names, separated by commas or on new lines..."></textarea>
+                    </div>
+                    <div class="text-center my-3 text-muted">OR</div>
+                    <div class="mb-3">
+                        <label for="file-input" class="form-label">Upload a File</label>
+                        <input class="form-control" type="file" id="file-input" name="file" accept=".csv,.xls,.xlsx">
+                        <div class="form-text">
+                            Upload a file (.csv, .xls, .xlsx) with one keyword/company name per row.
+                        </div>
+                    </div>
+
+                    <!-- Additional fields for bulk searches -->
+                    <div id="bulk-company-extractor-fields" class="extractor-specific-fields" style="display: none;">
+                        <div class="mb-3">
+                            <label for="max-results-bulk" class="form-label">Max Search Results (per company)</label>
+                            <input type="number" class="form-control" id="max-results-bulk" value="25" min="1"
+                                max="100">
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div id="bulk-form-error-alert" class="alert alert-danger d-none" role="alert"></div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary" id="start-bulk-search-btn">
+                            <span id="bulk-submit-spinner" class="spinner-border spinner-border-sm d-none" role="status"
+                                aria-hidden="true"></span>
+                            <i class="bi bi-collection-play me-1"></i> Start Bulk Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ALL EXTRACTORS PANE -->
+            <div class="tab-pane fade" id="all-extractors-pane" role="tabpanel" aria-labelledby="all-extractors-tab"
+                tabindex="0">
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-info-circle me-2"></i>All Extractors Bulk Processing</h6>
+                    <p class="mb-0">Upload a single CSV/Excel file to run all 3 extractors simultaneously.</p>
+                </div>
+                <form id="all-extractors-form">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="all-extractors-file" class="form-label">Upload Combined Data File</label>
+                        <input class="form-control" type="file" id="all-extractors-file" name="file"
+                            accept=".csv,.xls,.xlsx" required>
+                        <div class="form-text">
+                            <strong>Recommended CSV format:</strong><br>
+                            <code>search_keyword,gmb_query,company_name</code><br>
+                            If only one column exists, it will be used for all extractors.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">File Format Example</h6>
+                            </div>
+                            <div class="card-body">
+                                <pre class="mb-0 small">
+search_keyword,gmb_query,company_name
+web development,web companies mumbai,Microsoft
+digital marketing,marketing agencies delhi,Google
+restaurant app,restaurants in bangalore,Infosys</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="all-extractors-error-alert" class="alert alert-danger d-none" role="alert"></div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success" id="start-all-extractors-btn">
+                            <span id="all-extractors-spinner" class="spinner-border spinner-border-sm d-none"
+                                role="status" aria-hidden="true"></span>
+                            <i class="bi bi-rocket-takeoff me-1"></i> Start All Extractors
+                        </button>
+</div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Modal for Multiple Jobs -->
+<div class="modal fade" id="resultsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Search Results</h5>
+                
+            </div>
+            <div class="modal-body" id="resultsModalBody">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/custom/new-search.js' %}"></script>
+{% endblock %}

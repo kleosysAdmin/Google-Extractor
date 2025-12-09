@@ -1,0 +1,109 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+
+{% block title %}Bulk Search Status - Google Company Extractor{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Bulk Search Status</h1>
+            <small class="text-muted">{{ job }}</small>
+        </div>
+        <div>
+            <a href="{% url 'bulk_search' %}" class="btn btn-secondary me-2">
+                <i class="bi bi-arrow-left me-1"></i> New Bulk Search
+            </a>
+            <a href="{% url 'company_extractor_results' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-list me-1"></i> All Results
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Summary Card -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h5 class="text-muted">Progress</h5>
+                        <h4>{{ progress }}%</h4>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h5 class="text-muted">Completed</h5>
+                        <h4>{{ completed_queries }}/{{ total_queries }}</h4>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h5 class="text-muted">Actions</h5>
+                        <div>
+                            {% if job.bulk_search_job_status == 'completed' or job.bulk_search_job_status == 'done' %}
+                            <!-- Use correct bulk download URLs -->
+                            <a href="/bulk/download/csv/{{ job.id }}/" class="btn btn-success btn-sm">
+                                <i class="bi bi-download me-1"></i> CSV
+                            </a>
+                            <a href="/bulk/download/xlsx/{{ job.id }}/" class="btn btn-success btn-sm">
+                                <i class="bi bi-file-excel me-1"></i> Excel
+                            </a>
+                            {% else %}
+                            <button class="btn btn-secondary btn-sm" disabled>Export</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Companies Table -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Companies in this Batch</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Company Name</th>
+                            <th>Status</th>
+                            <th>Results Found</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for query in queries %}
+                        <tr>
+                            <td>{{ query.company_query_query_text }}</td>
+                            <td>
+                                <span class="badge bg-{% if query.company_query_status == 'completed' or query.company_query_status == 'done' %}success
+                                {% elif query.company_query_status == 'running' or query.company_query_status == 'processing' %}primary
+                                {% elif query.company_query_status == 'pending' %}warning
+                                {% elif query.company_query_status == 'failed' %}danger
+                                {% else %}secondary{% endif %}">
+                                    {{ query.company_query_status|default:"unknown" }}
+                                </span>
+                            </td>
+                            <td>{{ query.sites.count }}</td>
+                            <td>
+                                {% if query.company_query_status == 'completed' or query.company_query_status == 'done' %}
+                                <a href="{% url 'result' pk=query.pk %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye me-1"></i> View Results
+                                </a>
+                                {% else %}
+                                <span class="text-muted">Processing...</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

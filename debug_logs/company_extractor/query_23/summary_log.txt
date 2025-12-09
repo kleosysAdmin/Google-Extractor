@@ -1,0 +1,8 @@
+--- New Debug Session Started at 2025-12-08 12:10:09.447718+00:00 ---
+[2025-12-08 12:10:09] --- Starting comprehensive search for: 'Microsoft' ---
+[2025-12-08 12:10:42] Found 1 ZaubaCorp results
+[2025-12-08 12:10:42] Found discovered name: NAKSHATRIKA MICROSOFT LIMITED
+[2025-12-08 12:10:42] Found directors/founders: Jyotikiran Dubey, Sanjeev Kumar Richhariya, Jyotirmay Dubey
+[2025-12-08 12:10:42] Found founded year: 1993-05-21
+[2025-12-08 12:10:42] Official website found: https://www.microsoft.com/en-ph
+[2025-12-08 12:10:42] --- Search completed successfully ---

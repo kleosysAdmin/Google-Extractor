@@ -1,0 +1,7 @@
+--- New Debug Session Started at 2025-12-08 06:51:28.627948+00:00 ---
+[2025-12-08 06:51:28] --- Starting comprehensive search for: 'Glassdoor' ---
+[2025-12-08 06:51:34] Found 1 ZaubaCorp results
+[2025-12-08 06:51:34] Found discovered name: GLASSDOOR ENTERTAINMENT LIMITED
+[2025-12-08 06:51:34] Found directors/founders: Anju Maan, Rahul Agarwal, Nikhil Kalra
+[2025-12-08 06:51:34] Found founded year: 2007-02-27
+[2025-12-08 06:51:34] --- Search completed successfully ---

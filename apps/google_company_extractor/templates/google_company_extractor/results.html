@@ -1,0 +1,32 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+{% block title %}Company Extractor History{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Company Search History</h1>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 text-dark">
+                <i class="bi bi-clock-history me-2"></i>Recent Search Jobs
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div id="company-results-accordion-container" class="accordion accordion-flush">
+                <!-- Initial Loader Row -->
+                <div class="text-center p-5" id="company-loading-indicator">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Loading company search history...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/custom/results.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Results for {{ company_query.query_text }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 2em;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .section {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            padding: 1.5em;
+            margin-bottom: 2em;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        h1, h2, h3 {
+            color: #0056b3;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.5em;
+        }
+
+        h1 { font-size: 2em; }
+        h2 { font-size: 1.5em; margin-top: 0; }
+        h3 { font-size: 1.2em; color: #343a40; border-bottom: none; }
+
+        a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        a:hover { text-decoration: underline; }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1em;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 12px;
+            border: 1px solid #dee2e6;
+            text-align: left;
+            vertical-align: top;
+            word-break: break-word;
+        }
+
+        .results-table th {
+            width: 20%;
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+
+        .results-table td ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .results-table td ul li {
+            margin-bottom: 5px;
+        }
+
+        .site-diff-section {
+            margin-top: 1.5em;
+            border-top: 1px solid #ccc;
+            padding-top: 1em;
+        }
+        
+        .no-results {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Results for: "{{ company_query.query_text }}"</h1>
+        <p><a href="{% url 'extractor:search' %}">New search</a></p>
+
+        <!-- Company Details Section -->
+        <div class="section">
+            <h2>Company Profile</h2>
+            {% if company_query.founder_name or company_query.founded_year or company_query.revenue %}
+            <table class="results-table">
+                <tbody>
+                    {% if company_query.founder_name %}
+                    <tr>
+                        <th>Founder(s)</th>
+                        <td>{{ company_query.founder_name }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if company_query.founded_year %}
+                    <tr>
+                        <th>Founded Year</th>
+                        <td>{{ company_query.founded_year }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if company_query.revenue %}
+                    <tr>
+                        <th>Revenue</th>
+                        <td>{{ company_query.revenue }}</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No additional company profile details could be found.</p>
+            {% endif %}
+        </div>
+
+
+        <!-- Aggregated Data Section -->
+        <div class="section">
+            <h2>Aggregated Data (from Official Domain: {{ official_domain|default:"N/A" }})</h2>
+            {% if agg %}
+            <table class="results-table">
+                <tbody>
+                    {% if agg.official_link %}
+                    <tr>
+                        <th>Official Link</th>
+                        <td><a href="{{ agg.official_link }}" target="_blank">{{ agg.official_link }}</a></td>
+                    </tr>
+                    {% endif %}
+                    {% if agg.emails %}<tr><th>Emails</th><td>{{ agg.emails|join:", " }}</td></tr>{% endif %}
+                    {% if agg.phones %}<tr><th>Phones</th><td>{{ agg.phones|join:", " }}</td></tr>{% endif %}
+                    {% if agg.addresses %}<tr><th>Addresses</th><td><ul>{% for addr in agg.addresses %}<li>{{ addr }}</li>{% endfor %}</ul></td></tr>{% endif %}
+                    {% if agg.registration_numbers %}<tr><th>Registration Nos (CIN/GSTIN)</th><td>{{ agg.registration_numbers|join:", " }}</td></tr>{% endif %}
+                    
+                    {% for social_group in agg.socials %}
+                    <tr>
+                        <th>{{ social_group.platform_name }}</th>
+                        <td>
+                            <ul>
+                                {% for link, handle in social_group.links %}
+                                <li><a href="{{ link }}" target="_blank">{{ handle }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-results">No contact information could be aggregated.</p>
+            {% endif %}
+        </div>
+
+        <!-- Per-site Results Section -->
+        {% if per_site_diffs %}
+        <div class="section">
+            <h2>Additional Data from Other Sources</h2>
+            {% for site in per_site_diffs %}
+            <div class="site-diff-section">
+                <h3>{{ site.title }} (<a href="{{site.url}}" target="_blank">source</a>)</h3>
+                <table class="results-table">
+                    <tbody>
+                        {% if site.contacts.emails %}<tr><th>New Emails</th><td>{{ site.contacts.emails|join:", " }}</td></tr>{% endif %}
+                        {% if site.contacts.phones %}<tr><th>New Phones</th><td>{{ site.contacts.phones|join:", " }}</td></tr>{% endif %}
+                        {% if site.contacts.addresses %}<tr><th>New Addresses</th><td><ul>{% for addr in site.contacts.addresses %}<li>{{ addr }}</li>{% endfor %}</ul></td></tr>{% endif %}
+                        {% if site.contacts.registration_numbers %}<tr><th>New Reg. Nos</th><td>{{ site.contacts.registration_numbers|join:", " }}</td></tr>{% endif %}
+                        
+                        {% for social_group in site.contacts.socials %}
+                        <tr>
+                            <th>New {{ social_group.platform_name }}</th>
+                            <td>
+                                <ul>
+                                    {% for link, handle in social_group.links %}
+                                    <li><a href="{{ link }}" target="_blank">{{ handle }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

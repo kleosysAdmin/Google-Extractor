@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="alert alert-success">
+            <h1>Welcome, **Admin** User!</h1>
+            <p>You have **full access** to GMB, Search, and Company Extractor features.</p>
+            <p class="mb-0">Your current role: **{{ request.session.user_role }}**</p>
+        </div>
+        <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+    </div>
+</body>
+</html>

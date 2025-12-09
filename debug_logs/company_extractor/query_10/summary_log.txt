@@ -1,0 +1,7 @@
+--- New Debug Session Started at 2025-12-08 06:53:22.535076+00:00 ---
+[2025-12-08 06:53:22] --- Starting comprehensive search for: 'Naukri' ---
+[2025-12-08 06:53:39] Found 1 ZaubaCorp results
+[2025-12-08 06:53:39] Found discovered name: NOW NAUKRI LLP
+[2025-12-08 06:53:39] Found founded year: 2014-06-06
+[2025-12-08 06:53:39] Official website found: https://www.naukri.com/
+[2025-12-08 06:53:39] --- Search completed successfully ---

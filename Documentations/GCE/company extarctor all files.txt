@@ -1,0 +1,229 @@
+Approach1 with google_api
+
+Libraries Used :- 
+
+Requests :- A standard library for making HTTP requests to fetch web page content for scraping and interacting with the Google Search API.
+
+Beautiful Soup :- A library for parsing HTML and XML documents. It creates a parse tree from page source code that can be used to extract data from HTML.
+
+Pandas :-  A powerful data analysis and manipulation library, used here specifically for creating and managing Excel file exports.
+
+Fake User-Agent :- Used to generate random User-Agent strings for web scraping, making the scraper appear more like a real web browser and reducing the chance of being blocked.
+
+
+Approach Project Flow :-
+
+1. urls.py
+
+/ :- go to the index view.
+/companies/ :- go to the company_list view.
+/company/<int:company_id>/ :- go to the company_detail view for a specific company.
+/extract/ :- go to the extract_company_data view, handles the form submission for scraping.
+/export/<str:export_format>/ :-  go to the export_company_data view for downloading data.
+
+2. Views.py 
+
+Index function:-
+Displays the page with a form to enter a company name.
+Shows a list of the 10 recent added companies.
+
+Extract_company_data function :-
+It receives the company name from the form submission.
+It initializes CompanyDataExtractor and calls extractor.extract_company_data().
+Once the data is returned, it saves the company and its extracted data into the Company and CompanyData database models.
+It then renders a results.html template to display the newly scraped information.
+
+Company_list function :-
+retrieves all companies from the database.
+
+Company_detail function:
+Fetches a specific company and its latest data from the database using the company's ID.
+Displays all the detailed information for single company.
+
+export_company_data(request, export_format):
+Fetches all companies and their data.
+Based on the export_format in the URL (csv or excel), it formats the data.
+If excel, it uses pandas to create an in-memory Excel file and returns it as a download response.
+If csv, it uses the csv module to generate a CSV file and returns it as a response.
+
+3. Data_extractor.py 
+
+CompanyDataExtractor.extract_company_data(company_name):
+
+It uses the GoogleSearchService to get a list of relevant URLs for the company name.
+It calls _prioritize_websites() to sort and select the most promising URLs to scrape.
+It loops through the prioritized websites and calls EnhancedWebsiteScraper.scrape_website_deep() for each one.
+It calls _consolidate_deep_data() to combine the information from all the scraped sites, removing duplicates and validating the data.
+It returns a single, consolidated dictionary of the company information.
+
+4. google_search.py - finding the Targets
+
+GoogleSearchService.search_company(company_name):
+Creates a list of very specific search queries (e.g., "company_name" CIN number, "company_name" official website).
+It iterates through these queries and sends requests to the Google Custom Search API.
+It filters the results using _is_high_quality_result() to remove low-quality domains (like social media) and prioritize official sources.
+It sorts the final list of results based on a relevance score and returns the top 25 results.
+
+5. enhanced_website_scraper.py -
+
+EnhancedWebsiteScraper.scrape_website_deep(url, company_name):
+
+1. Take a URL and a company name as input.
+2. Uses the requests library to download the HTML content of the URL.
+3. It used BeautifulSoup to parse the HTML.
+4. cleans the HTML by removing script/style tags and then extracts all the text.
+5. then it calls numerous internal extract methods , each using specific regular expressions to find different pieces of data in the text (e.g., extract_emails, extract_legal_cin_number, extract_accurate_founders).
+6. It also calls extract_relevant_social_links() to find social media links from the <a> tags in the HTML.
+It calculates a data_quality score based on what critical information was found (e.g., a CIN number gets a high score).
+Finally, it returns a dictionary containing all the data extracted from that single URL.
+
+
+============================================================================================================================================================
+Approach 2 with duckduckgo_search
+Libraries Used
+duckduckgo-search (ddgs)	:Web Scraping	Yeh ek new aur key library hai. Aapne Google search (ScraperAPI) ko isse replace kiya hai. Yeh free hai aur DuckDuckGo search engine se search results nikalne mein help karti hai. Iska use company ke URLs dhoondhne aur founder/revenue jaisi details nikalne ke liye ho raha hai.
+
+Selenium:Web Automation Yeh ek headless (background) Chrome browser chalata hai, websites par visit karta hai, JavaScript ko load hone deta hai, page ko scroll karta hai, aur phir final HTML content nikal kar deta hai.
+
+Beautiful Soup (bs4):HTML ParsingSelenium se mile raw HTML ko parse karne (samajhne) ke kaam aati hai. Iski help se aap HTML mein se text, links, footer, aur title jaise elements aasaani se extract kar paate hain.
+
+WebDriver Manager:Yeh Selenium ka helper hai jo Chrome browser ko control karne ke liye zaroori ChromeDriver file ko automatically download aur manage karta hai.
+
+tldextract:Yeh library URL ko uske parts mein todti hai (subdomain, domain, suffix). Iska use find_official_website function mein official domain ko identify karne aur social media/banned domains ko filter out karne ke liye hota hai.
+
+
+Working
+
+Form Handling: User jab company name daalkar submit karta hai, yeh CompanySearchForm se data validate karta hai.
+Start Scraping Process: Ek CompanyQuery object database mein 'running' status ke saath create hota hai.
+Selenium WebDriver Start: Ek headless Chrome browser background mein shuru ho jaata hai.
+Get URLs: utils.py ke search_company_urls function ko call karta hai. Yeh function ab DuckDuckGo (ddgs library) se search karke company se related URLs ki list nikalta hai.
+Find Official Website: find_official_website function is URL list ko analyze karke, company name se match karke, sabse best official website ko identify karta hai.
+Discover True Name: Agar official website milti hai, toh discover_true_company_name function us website ke HTML (khaas kar footer aur title) ko check karke company ka legal ya full name nikalne ki koshish karta hai. Yeh 'Acme' ko 'Acme Industries Pvt. Ltd.' bana sakta hai.
+Extract Extra Details: Iske baad, extract_company_details_from_search function ko call kiya jaata hai. Yeh function phir se DuckDuckGo par search karta hai, lekin is baar specific queries ke saath (jaise "Acme Inc" founder, "Acme Inc" revenue). Wahan se mile snippets ko parse karke founder, revenue, aur founded year nikalta hai.
+Yeh official website aur search results se mile kuch aache URLs ki ek scan list banata hai.
+Ek-ek karke har URL ko visit karta hai.
+Har URL ke liye, analyze_site function (from utils.py) ko call karta hai, jo us page se emails, phones, addresses, social links, etc., nikalta hai.
+Mile hue data ko database mein ExtractedSite aur ContactInfo tables mein save karta jaata hai.
+Agar page official domain ka hai, toh discover_internal_links se 'Contact Us', 'About Us' jaise naye links dhoondh kar unhe bhi scan list mein daal deta hai.
+Jab saare URLs scan ho jaate hain, yeh CompanyQuery ka status 'done' set karta hai aur seedha result page par redirect kar deta hai.
+finally block mein, chahe process success ho ya fail, Selenium WebDriver ko aakhir mein band kar diya jaata hai taaki memory leak na ho.
+
+utils.py functions working:
+search_company_urls(): Ab yeh ddgs library ka use karke DuckDuckGo par search karta hai aur URLs ki list return karta hai.
+extract_company_details_from_search(): Yeh ek clever function hai. Yeh direct websites scrape karne ke bajaye, DuckDuckGo par targeted questions (like "who is the founder of that company") search karta hai aur search results ke snippets (chote descriptions) se hi regular expressions (regex) ka use karke answer nikalne ki koshish karta hai.
+discover_true_company_name(): Website ke <footer> ya <title> tag ko check karta hai. Aksar companies copyright notice mein apna poora legal name likhti hain (e.g., © 2024 Acme Corporation Pvt. Ltd.), yeh function wahi se naam nikalta hai.
+find_official_website(): URLs mein company ke naam ke keywords (e.g., 'acme') dhoondhta hai aur banned domains (like linkedin.com, facebook.com) ko ignore karke best match return karta hai.
+analyze_site(): Yeh ek "master" utility function hai jo ek URL leta hai aur fetch_html_enhanced se HTML laata hai, phir extract_emails, extract_phones, extract_social_links jaise dusre chote functions ko call karke saara data ek dictionary mein return karta hai.
+
+============================================================================================================================================================
+Approache 3 with using scrapper api for proxy
+
+Libraries Used:
+Selenium:Yeh sabse important scraping library hai. Yeh ek real web browser  ko automate karti hai. Iska kaam website ko load karna, JavaScript execute karna, aur page ko scroll karke poora HTML content nikalna hai. Yeh execute_company_search function mein use hui hai.
+Beautiful Soup (bs4)	:Selenium se jo HTML code milta hai, woh saaf nahi hota. Beautiful Soup us HTML ko aasaani se parse karne mein madad karta hai. Isse aap specific HTML tags (jaise <a> links ke liye ya <div>) ko dhoondh kar unse data nikaal sakte hain.
+WebDriver Manager:	Selenium ko browser chalaane ke liye ek "driver" file ki zaroorat hoti hai. Yeh library us driver (jaise ChromeDriver) ko automatically download aur manage karti hai, taaki aapko manually kuch na karna pade.
+requests:Iska istemal utils.py mein ScraperAPI ko call karne ke liye kiya gaya hai. ScraperAPI Google search karke aapko search result page ka HTML la kar deta hai.
+tldextract:Yeh ek choti magar bahut kaam ki library hai. Yeh kisi bhi URL ka main domain nikaalti hai (jaise https://blog.google.co.in se google). Iski madad se aap official website ko pehchaan paate hain aur non-relevant sites (jaise Facebook, LinkedIn) ko filter kar paate hain.
+Pandas:jab user .csv ya .xlsx file upload karta hai, toh Pandas us file ko read karne ka kaam karta hai. Yeh file ke data ko ek table  mein badal deta hai jisse company names nikalna aasan ho jaata hai.
+openpyxl:Yeh library khaas taur par Excel files (.xlsx) ke liye hai. Pandas isko background mein use karta hai Excel files read karne ke liye, aur isko directly bhi use kiya hai bulk results ko .xlsx file mein download karwane ke liye (download_xlsx_view).
+csv:Python ki built-in library hai jo .csv files ko read aur write karne ke kaam aati hai. Aapne iska istemal search results ko CSV format mein download karwane ke liye kiya hai.
+io (BytesIO, StringIO):Yeh libraries file ko sidha memory mein handle karne deti hain, bina server par save kiye. BytesIO ka istemal Excel file ko generate karke direct download karwane ke liye hua hai. StringIO ka use upload ki gayi CSV file ko string ki tarah read karne ke liye hua hai.
+threading:Jab bhi koi search start hoti hai (single ya bulk), toh scraping process mein time lagta hai. threading is poore process ko background mein chalata hai, taaki user ki website hang na ho aur woh foran status page par redirect ho jaaye.
+re (Regular Expressions):Yeh text mein se specific patterns dhoondhne ke kaam aati hai. Aapne iska istemal website ke text mein se emails, phone numbers, aur registration numbers (CIN/GSTIN) nikalne ke liye kiya hai.
+json:Social media links ko database mein text format (JSON string) mein save karne aur wapas unhe dictionary mein convert karne ke liye json ka istemal hua hai.
+urllib.parse:URLs ko handle karne ke liye. Jaise urljoin function ka use karke relative links (jaise /about-us) ko poora URL (http://company.com/about-us) banane ke liye.
+
+Working of company_Extractor_with_scrapper_api:
+
+search_view(request):
+Jab user page kholta hai (GET request), toh yeh CompanySearchForm ka ek khaali form search.html page par dikha deta hai.
+Jab user company ka naam bharkar "Search" button click karata hai (POST request), toh yeh form ka data leta hai.
+Data aane par, yeh database mein CompanyQuery table mein ek naya record banata hai jiska status "pending" hota hai.
+Sabse important, yeh execute_company_search function ko ek naye background thread mein shuru kar deta hai. Isse website hang nahi hoti aur user ko wait nahi karna padta.
+User ko search_status page par bhej (redirect kar) deta hai.
+
+bulk_search_view(request):
+GET request par BulkCompanySearchForm ka khaali form dikhata hai.
+POST request par, user dwara upload ki gayi .csv ya .xlsx file ko leta hai.
+Pandas library ka istemal karke, yeh file ko read karta hai aur pehle column se sabhi company names ki ek list banata hai.
+Database mein ek BulkSearchJob object banata hai (pure batch ke liye).
+File se mile har company name ke liye ek-ek CompanyQuery record banata hai aur use BulkSearchJob se link kar deta hai.
+run_bulk_search_in_background function ko ek naye background thread mein shuru karta hai.
+User ko bulk_status page par redirect kar deta hai.
+
+execute_company_search(company_query_pk):
+
+Sabse pehle, yeh database se CompanyQuery object ko laata hai aur uska status 'running' set karta hai.
+Start Selenium: Ek background mein chalne wala (headless) Chrome browser shuru karta hai.
+Google Search: utils.py ke search_company_urls function ko call karke Google par company ka naam search karta hai aur result mein aaye URLs ki list nikalta hai.
+extract_details_from_reliable_sources function ko call karta hai. Yeh function Wikipedia, Zaubacorp jaisi "reliable" sites se founder, founded year, aur company ka asli naam jaisi pakki jaankari nikalta hai.
+Find Official Website: find_official_website function se saare mile hue URLs mein se score dekar "official website" kaunsi ho sakti hai, yeh pata lagata hai.
+Official website aur Google se mile dusre important URLs ko ek-ek karke scan karna shuru karta hai.
+Har URL ke liye, analyze_site function (jo utils.py mein hai) ko call karta hai. Yeh function us page se emails, phones, addresses, social links, registration numbers nikalta hai.
+Mile hue data ko ExtractedSite aur ContactInfo models ke zariye database mein save karta hai.
+Find Internal Links: Agar official website milti hai, toh uske "Contact Us", "About Us" jaise internal links ko discover_internal_links se dhoondhta hai taaki wahan se bhi data mil sake.
+Cleanup: Jab saare URLs scan ho jaate hain, toh yeh CompanyQuery ka status "done" set karta hai aur Selenium browser ko band kar deta hai. Agar koi error aati hai, toh status "failed" ho jaata hai.
+
+run_bulk_search_in_background(job_pk)
+BulkSearchJob object ko database se leta hai aur status 'running' set karta hai.
+Is job se jude sabhi "pending" CompanyQuery objects ki list nikalta hai.
+Ek loop chalakar, list ke har CompanyQuery ke liye execute_company_search function ko call karta hai.
+Jab saari companies process ho jaati hain, toh BulkSearchJob ka status "done" set kar deta hai.
+
+search_status_view(request, pk) & bulk_status_view(request, job_pk)
+Yeh database se CompanyQuery ya BulkSearchJob object ko laate hain.
+Jab tak status "running" ya "pending" rehta hai, yeh status page dikhate hain. Page mein auto-refresh laga hota hai.
+Jaise hi status "done" hota hai, yeh user ko result page par redirect kar dete hain.
+bulk_status_view progress percentage bhi calculate karke dikhata hai.
+
+result_view(request, pk)
+Database se CompanyQuery aur usse jude saare ExtractedSite aur ContactInfo records ko nikalta hai.
+Saare alag-alag sources se mile data (emails, phones, etc.) ko aggregate karta hai, yaani sabko milakar unique values ki ek list banata hai.
+Is saaf-suthre data ko result.html template ko bhej deta hai, jahan woh table format mein dikhaya jaata hai.
+
+download_csv_view, download_xlsx_view, download_single_csv_view
+Database se relevant data nikalte hain.
+_get_aggregated_data_for_query helper function ka istemal karke har company ke liye data ko ek jagah collect karte hain.
+csv ya openpyxl library ka use karke memory mein (bina file save kiye) ek file banate hain.
+Usmein headers (column names) aur data ki rows daalte hain.
+Aakhir mein, HttpResponse object banakar us file ko user ke browser ko bhej dete hain, jisse download prompt aa jaata hai.
+
+
+Utility Functions:
+search_company_urls(): ScraperAPI ka use karke Google search karta hai aur URLs ki list deta hai.
+fetch_html_enhanced: Selenium ka use karke kisi URL ka poora HTML content nikalta hai (JavaScript load hone ke baad).
+extract_emails(), extract_phones(), extract_addresses() etc.: Yeh functions text (HTML) mein se Regex (pattern matching) ka use karke specific jaankari jaise email, phone, address nikalte hain.
+find_official_website(): URLs ki list ko alag-alag parameters (jaise company ka naam URL mein hai ya nahi) par score deta hai aur sabse zyada score waale URL ko official website maan leta hai.
+extract_details_from_reliable_sources(): Sirf vishvasniya sources (Wikipedia, Zaubacorp) se data nikalne ke liye custom parser ka use karta hai.
+
+============================================================================================================================================================
+
+Challenges in this project
+Challenges Faced During This Project
+Sabse pahile challenge ye tha ki hum official website se data kaise nikalenge kyonki security ke vajah se bahut sari websites direct block karti thi. First big challenge is how to block bots to do scrapping for that website, then we use fake user-agents  to avoid blocking.
+Sabse bada challenge tha data ki accuracy .this is the big challenge for us that how we will scrap the website with correct data accuracy.
+Bulk search karte time website properly scrap ho rahi hai ya nahi, kitna time lagega ye sab challenges aur ye properly scrap hota hai ya nhi.
+
+===========================================================================================================================================================
+
+Akshay Task
+1.creating company extractor backend.
+2.frontend of company extractor.
+3.accurate founders name in company extractor 
+4.adding loader in result pages and changes in functionality of company extractor
+5.single and bulk extarct button added in company search extractor working functionality of this button
+6.adding buttons of  single extract and bulk extarct on gmb extractor
+7.working on data accuracy of company extractor.
+
+============================================================================================================================================================
+
+Tejas Task
+1. Working on improving Company Extractor accuracy.
+2. Try Proxy for company data extraction.
+3. Working changes on combining Google Extractor, Google Scraper, and Company Extractor into a single UI.
+4. Added Single Extract and Bulk Extract buttons in GMB Extractor.
+5. Integrated Company API hit in GMB Extract button
+6. Added Single Extract and Bulk Extract buttons in Google Search Extractor.
+
+

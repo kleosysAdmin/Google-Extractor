@@ -1,0 +1,27 @@
+<div class="header">
+    <div class="header-left">
+        <button id="download-csv" class="btn btn-download">Download CSV</button>
+        <button id="download-xlsx" class="btn btn-download">Download XLSX</button>
+        <button id="upload-btn" class="btn btn-upload">Upload Keywords (CSV/XLSX)</button>
+        <button id="view-history-btn" class="btn btn-secondary">View Search History</button>
+    </div>
+    <div class="header-right">
+        <!-- Keyword Filter - Initially Hidden, Show only for Bulk -->
+        <div class="filter-group" id="keyword-filter-group" style="display: none;">
+            <div class="custom-dropdown">
+                <div class="dropdown-selected" id="dropdown-selected">
+                    <span>All Keywords</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="dropdown-options" id="dropdown-options">
+                    <div class="dropdown-option" data-value="">All Keywords</div>
+                    <!-- Options will add here dynamically -->
+                </div>
+            </div>
+        </div>
+        <div class="search-group">
+            <input type="text" id="search-input" placeholder="e.g., web development in new york" class="search-input">
+            <button id="search-btn" class="btn btn-search">Search</button>
+        </div>
+    </div>
+</div>

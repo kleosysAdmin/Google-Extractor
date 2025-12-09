@@ -1,0 +1,141 @@
+-----------------------------------------------GMB:- APPROACH 1 Start:------------------------------------------------
+
+Web Scraping Libraries Used:-
+
+selenium: Yeh browser automation ke liye hai.
+Hum iss library ko ishliye use kia hai kyunki jab hum koi query search karte hai to ye google maps ke saare html pages me scroll karta hai aur saare html pages ka content nikalta hai.
+
+bs4 (BeautifulSoup): Yeh ek HTML/XML parsing library hai.
+Hum iss library ko ishliye use kar rhe hai kyunki jab selenium pura html content leke aata hai tab bs4 sabhi unwantend code ko remove karta hai and jarrori data ko fetch karta hai uske selectors ko target karke.
+
+webdriver_manager: Yeh Selenium ka ek helper hai.
+Hum iss library ko ishliye use kar rhe hai kyunki jab selenium kaam karta hai to uske kaam me help karne ke liye web driver use karte hai. Jaise ki jab hum koi bhi query search karte hai to 1st web driver chrome ka version check karta hai. Uske baad same version ka driver file download karta hai and scrapping me help karta hai.
+
+                                        ------------FLOW:-------------
+
+User UI interface:-  gmbscrape.html me dikhega
+
+User /scrape/ URL kholta hai.
+views.py ka scrape function gmbscrape.html page dikhaata hai.
+
+HTML Datatable -> API Endpoint
+User query daalta hai aur "Search" button per click karta hai.
+
+JavaScript, user ki query ko /api/start-scrape/ URL par POST request bhejta hai.
+
+views.py (API View) -> services.py
+start_scrape_task view is request ko receive karta hai.
+
+Yeh services.py ke scrape_gmb function ko query pass kar deta hai.
+services.py (Scraping Logic)
+
+scrape_gmb function Selenium se Chrome browser shuru karta hai.
+
+Google Maps par query search karta hai, scroll karke saare results load karta hai.
+BeautifulSoup se page ke HTML mein se har business ka link nikalta hai.
+Har link par jaakar Name, Address, Phone, etc. scrape karta hai.
+services.py -> models.py -> Database
+
+Har business ki scraped details ko BusinessLead model ka use karke database mein save ya update karta hai.
+Response -> User
+Scraping poori hone ke baad, API view (start_scrape_task) user ko ek success JSON response bhejta hai.
+JavaScript yeh response dekh kar user ko "Scraping Complete" message dikha deta hai.
+
+-----------------------------------------------GMB:- APPROACH 1 End:------------------------------------------------
+	
+-----------------------------------------------GMB:- APPROACH 2 Start:------------------------------------------------
+
+Selenium: Browser ko automatically control karne ke liye. Yeh Google Maps par jaakar search karne, scroll karne, aur data nikalne ka kaam karta hai.
+
+BeautifulSoup4 (bs4): Web page ke HTML code ko padhne ke liye.
+Selenium jo HTML laata hai, usmein se business ka naam, address, phone number, etc. nikalne ka kaam yeh karta hai.
+
+Requests: Scrape kiye hue data ko aapke apne receive-lead API par bhejne ke liye, taaki data database mein save ho sake.
+
+Pandas: Upload ki gayi CSV ya Excel file ko padhne ke liye, taaki bulk scrape ke liye keywords nikale jaa sakein.
+
+Webdriver Manager: Selenium ke liye zaroori ChromeDriver ko automatically download aur manage karne ke liye.
+
+threading: Scraping ke lambe process ko background mein chalane ke liye, taaki website freeze na ho.
+
+re (Regular Expressions): Websites ke text mein se email address ka pattern dhundhkar nikalne ke liye.
+
+WebHook:
+Step 1: 
+Scraper Ko Data Milta Hai
+services.py mein scrape_gmb function Google Maps se ek business ki details (naam, address, etc.) nikalta hai.
+Step 2: 
+Scraper Webhook Par Data Bhejta Hai
+Scraper requests.post() ka use karke uss data ko http://127.0.0.1:8000/api/receive-lead/ URL par bhej deta hai.
+Step 3:
+Django Application Request Sunta Hai
+urls.py mein path('api/receive-lead/', ...) is request ko pakadta hai aur views.py ke receive_lead_webhook function ko de deta hai.
+Step 4: 
+Django Data Ko Database Mein Save Karta Hai
+receive_lead_webhook function uss data ko padhta hai aur BusinessLead.objects.update_or_create() command se database mein save kar deta hai.
+
+                                        ------------FLOW:-------------
+
+1. Single Search Flow
+User Action: 
+User search query daalta hai -> Search button click karta hai.
+Job Start (Backend): Django start_scrape_task view ek job_id banata hai aur background mein scraper (scrape_gmb) ko shuru kar deta hai.
+Core Process: 
+Scraper apna kaam karta hai
+UI Update:
+Frontend job_id ka istemal karke Polling shuru kar deta hai, har 5 sec mein server se status poochta hai aur naye leads ko live table mein dikhata hai.
+2. Bulk Search Flow
+User Action:
+User file upload karta hai.
+File Reading (Frontend):
+JavaScript (SheetJS) browser mein hi file se keywords nikal kar preview dikhata hai.
+Job Start (Backend): 
+User Start Bulk Scrape click karta hai -> Django start_bulk_scrape_task view (Pandas se) file padhta hai aur har keyword ke liye ek alag background scraper shuru kar deta hai.
+Core Process & UI Update: 
+Iske baad ka process bilkul Single Search jaisa hi hai. Frontend polling karke sabhi jobs ka data live dikhata hai.
+
+Common Backend Process (Yeh Dono Flows Mein Use Hota Hai)
+Scrape:
+ scrape_gmb function (Selenium + BeautifulSoup) Google Maps se ek lead nikalta hai.
+Webhook:
+Scraper us lead ko /api/receive-lead/ URL par bhej deta hai.
+Save:
+receive_lead_webhook view us data ko receive karke database mein save kar deta hai.
+Loop:
+Yeh process har ek lead ke liye repeat hota hai jab tak kaam poora na ho jaaye. Jab sab ho jaata hai, scraper job ka status 'COMPLETED' kar deta hai.
+
+-----------------------------------------------GMB:- APPROACH 2 End:------------------------------------------------
+
+-----------------------------------------------GMB:- Challenges Start:------------------------------------------------
+Challenges:-
+Jab Hum Simple selenium, bs4 and Google Webdriver se scrapping kar rhe the to main challenge ye aa rha tha ki jo data scrapping ka time hai wo bahut lag rha tha.
+
+
+OverCome:-
+So uss time ko kam karne ke liye and backend and frontend ka proccess fast karne ke liye webHook ka use kia.
+
+-----------------------------------------------GMB:- Challenges End:------------------------------------------------
+
+-----------------------------------------------GMB:- Work Done By Start:------------------------------------------------
+Shankar:-
+Selenium scraper logic (scrape_gmb).
+SearchHistory database model.
+Webhook view (receive_lead_webhook) for saving data.
+API to start a single scrape (start_scrape_task).
+APIs to get and delete search history.
+
+Frontend:
+Download CSV and "Download XLSX" buttons functionality.
+
+
+Rohit:-
+Backend:
+Bulk scrape API (start_bulk_scrape_task) using Pandas.
+Database models (BusinessLead, ScrapeJob).
+API to check job status (get_job_status).
+
+Frontend:
+Bulk Upload" modal with file reading (SheetJS).
+Search History modal to display past searches.
+
+-----------------------------------------------GMB:- Work Done By End:------------------------------------------------

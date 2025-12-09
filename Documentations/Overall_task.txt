@@ -1,0 +1,69 @@
+Akshay Task
+1.creating company extractor backend.
+2.frontend of company extractor.
+3.accurate founders name in company extractor 
+4.adding loader in result pages and changes in functionality of company extractor
+5.single and bulk extarct button added in company search extractor working functionality of this button
+6.adding buttons of  single extract and bulk extarct on gmb extractor
+7.working on data accuracy of company extractor.
+
+============================================================================================================================================================
+
+Tejas Task
+1. Working on improving Company Extractor accuracy.
+2. Try Proxy for company data extraction.
+3. Working changes on combining Google Extractor, Google Scraper, and Company Extractor into a single UI.
+4. Added Single Extract and Bulk Extract buttons in GMB Extractor.
+5. Integrated Company API hit in GMB Extract button
+6. Added Single Extract and Bulk Extract buttons in Google Search Extractor.
+
+============================================================================================================================================================
+
+Shankar:-
+Selenium scraper logic (scrape_gmb).
+SearchHistory database model.
+Webhook view (receive_lead_webhook) for saving data.
+API to start a single scrape (start_scrape_task).
+APIs to get and delete search history.
+
+Frontend:
+Download CSV and "Download XLSX" buttons functionality.
+
+============================================================================================================================================================
+
+Rohit:-
+Backend:
+Bulk scrape API (start_bulk_scrape_task) using Pandas.
+Database models (BusinessLead, ScrapeJob).
+API to check job status (get_job_status).
+
+Frontend:
+Bulk Upload" modal with file reading (SheetJS).
+Search History modal to display past searches.
+
+============================================================================================================================================================
+
+Yash:-
+
+1. The API scrapping base code was initially wrote by sahil, I then modified everything made the advanced scrapper
+2. The script was not returning responses instead all views were redirected/rendered to pages, Hence wrote fresh api’s which can provide response in json format.
+3. The API were not async and hence implemented celery to create async jobs/tasks 
+4. Added User Agents, Delay between requests, Proxy IP jumping, Selenium Search and AB requesting method (If the website blocks then only use proxy to reduce the number of proxy credits)
+5. Added Bulk Search Feature API and gave it both features that can be searched with keywords separated by comma and can also be done with a .csv file.
+6. Made the feature for Showing Storage Consumption for each queryset stored in DB for knowing the storage of data. 
+7. Added Load More feature to fetch more data for the same keyword
+8. Added API for restart failed tasks 
+
+============================================================================================================================================================
+
+Sahil Kolekar
+
+1. R&D on google extractor.
+2. creating frontend of google extractor for google search engine approach.
+3. creating backend of google extractor for google search engine approach.
+4. Working on single search and bulk search button.
+5. Working onCreate Google extractor using DuckDuckGo. 
+6. Doing research and Working on google extractor using proxy.
+7. working on GMB extractor frontend UI.
+8. working on company extractor in google search
+9. working on accuracy in google extractor.

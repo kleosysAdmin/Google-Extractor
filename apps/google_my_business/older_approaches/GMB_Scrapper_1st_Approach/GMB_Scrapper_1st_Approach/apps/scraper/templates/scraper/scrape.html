@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Google My Business Scraper</title>
+</head>
+<body>
+    <h1>Start a New Scraping Job</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Start Scraping</button>
+    </form>
+</body>
+</html>

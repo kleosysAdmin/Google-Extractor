@@ -1,0 +1,8 @@
+--- New Debug Session Started at 2025-12-08 06:49:40.454700+00:00 ---
+[2025-12-08 06:49:40] --- Starting comprehensive search for: 'Zauba Technologies Private Limited' ---
+[2025-12-08 06:49:52] Found 1 ZaubaCorp results
+[2025-12-08 06:49:52] Found discovered name: ZAUBA TECHNOLOGIES PRIVATE LIMITED
+[2025-12-08 06:49:52] Found directors/founders: Haroon Sattar Motiwala, Mansoor Ahmed
+[2025-12-08 06:49:52] Found founded year: 2012-09-28
+[2025-12-08 06:49:52] Official website found: https://www.zauba.com/
+[2025-12-08 06:49:52] --- Search completed successfully ---

@@ -1,0 +1,103 @@
+-------------- Detailed followed for Google Search Extractor ----------------
+
+The whole working starts with json_extractor.py files where we have written the base script for scrapping. The files have three functions
+google_search_scrape - Scrapes Google search results and returns a list of dictionaries, each containing the URL, page number, and rank on that page.
+fetch_html - Fetches the HTML of a single URL using ScraperAPI to avoid being blocked.
+extract_contacts - Extracts all instances of contacts from HTML, and extracts the page title.
+
+This functions are used in api_view.py and tasks.py
+
+The task.py file is responsible to make the scrapping asynchronous using celery(a package used for creating async task). The functions in the tasks.py has a decorator @shared_task which is making the functions run in async mode.
+The function process_search_job_batch is used to process a SINGLE search job using ScraperAPI and saves the positional data for each URL. while fetch_more_results_task for the "Load More" feature, also handling positional data.
+
+The function start_multiple_searches_task is used to loop through the keywords and create multiple tasks.
+
+The api_views.py is responsible to do get and post for details for all the tasks and handles the reading and writing into the db.
+
+------------------ Challenges and Resolutions -------------
+
+Challenge 1 : While fetching the data through google we first used api but as we need to scrap data through google pages directly we have had challenges to make sure that the script does not behave like a bot. 
+
+To resolve this upon research I found that google has a pattern for checking for a bot search. What google does
+
+Check for request with USER-AGENTS,
+Check HEADERS for each request.
+Checks time and gap between requests 
+Checks IP address
+Asks for CAPTCHA if suspected
+
+To tackle all this I first found the group of user agents and used random selected one random agent making the requests with different user agents. Added Headers as well for all the requests so that the header is never blank. To make sure that all the requests are not done in very less time I applied delay between two requests using random as well. 
+
+All this still resulted in blocking as which is why took help of proxy IPs so that each request will be done from a different IP.
+
+Challenge 2: While scrapping through google alot of website scrapped are not company and are listing sites (JustDial)
+
+To break through this and filter more we decided to create a list of such websites that come generally and then don't scrape them so that we can get filtered data. However this is not enough as this can rule of the filtration for major sites like Justdail, sulekha and so on however to know if the website is an authentic and important site we need to follow the approach of using google advanced search which will give us edge to filter more through sites.
+
+=================================================================================================
+
+
+
+1. first challenge ye aya ki, hum jab google extractor mai kuch bhi keyword search karu to google engine mai jo result ate hai, same result hamare extractor mai get karke dikhana tha.
+ 
+2. aur jo result aye hai, usako CSV file mai download ka option dena
+ 
+3. CSV file create karke usame multiple keywords likhana aur oo file import karke bulk keyword ka data gate karna, aur bulk download karna
+ 
+4. jab hum keyword search karte hai to jab tak all result feach nahi hote wait karna padta tha, to fhir usame celery use karna pada, kyuki jaise result feath ho ek ek show hona chahiye
+ 
+4. kabhi kabhi kuch keyword ke result 100,200 bhi hote hai, but kuch customer ko sabhi 200 result nahi chahiye hote kisiko top 30 result ya 50 result chahiye hote hai, to usake liye humne loader use kiya jo ki pahile 30 result dega, use aur jyada result chahiye to oo fetch more pe click karke aur result extract kr sakta hai
+ 
+5. humne pahile google search engine se result fetch karte the, but oo paid tha, to phir humne alag free approces check kare aur duckduckgo se try karne start kiya tha
+ 
+6. duckduckgo se proper result feath nahi ho rahe the, aur accuracy bahut kam thi, and hume aur ek challenge aya ki jo result hai oo google ke konse page pe hai and result konte number pe hai, oo bhi show karna tha.
+ 
+7. jo result get karke complete hua to usake liye kitani memory allocate hui oo bhi dikhana tha.
+ 
+8. humne proxy use karna strat kiya kyuki correct result aye and accuracy bade.
+
+
+---------------- Packages Used for Google Search Extraction ------------
+
+
+Phonenumbers - The package is used to find patterns for phone numbers even with a specific country code. 
+
+Requests - used to make request over https 
+
+Celery - Used for making sure that multiple process of jobs run on different threads. And together in async manner
+
+Selenium - Used for fetching pages without proxy 
+
+BeautifulSoup - used for scrapping the data from the html pages fetched using selenium and requests
+
+
+
+--------------- Task By Yash Gupta --------------
+
+1. The API scrapping base code was initially wrote by sahil, I then modified everything made the advanced scrapper
+2. The script was not returning responses instead all views were redirected/rendered to pages, Hence wrote fresh api’s which can provide response in json format.
+3. The API were not async and hence implemented celery to create async jobs/tasks 
+4. Added User Agents, Delay between requests, Proxy IP jumping, Selenium Search and AB requesting method (If the website blocks then only use proxy to reduce the number of proxy credits)
+5. Added Bulk Search Feature API and gave it both features that can be searched with keywords separated by comma and can also be done with a .csv file.
+6. Made the feature for Showing Storage Consumption for each queryset stored in DB for knowing the storage of data. 
+7. Added Load More feature to fetch more data for the same keyword
+8. Added API for restart failed tasks 
+
+
+
+
+-------------- Task By Sahil Kolekar -------------
+
+
+1. R&D on google extractor.
+2. creating frontend of google extractor for google search engine approach.
+3. creating backend of google extractor for google search engine approach.
+4. Working on single search and bulk search button.
+5. Working onCreate Google extractor using DuckDuckGo. 
+6. Doing research and Working on google extractor using proxy.
+7. working on GMB extractor frontend UI.
+8. working on company extractor in google search
+9. working on accuracy in google extractor.
+ 
+
+

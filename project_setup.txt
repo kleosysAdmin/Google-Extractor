@@ -1,0 +1,30 @@
+Project should have to run on URL 8001(Always)
+
+Put Working Scrapper API key on settings.py file
+
+python -m venv venv
+venv\Scripts\activate
+
+pip install -r requirements.txt
+
+django-admin startproject google_extractor .
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'google_extractor',
+        'USER': 'postgres',
+        'PASSWORD': 'yourpassword',
+        'HOST': 'localhost',
+        'PORT': '5432',
+    }
+}
+
+run this project:-
+python manage.py runserver 8001
+
+For celery open 2nd terminal activate venv then run below command:-
+
+celery -A google_extractor worker -l info -P gevent -c 2 -Q gmb_tasks,gse_tasks,default
+
+deactivate

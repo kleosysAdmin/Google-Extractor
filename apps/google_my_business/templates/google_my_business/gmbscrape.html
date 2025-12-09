@@ -1,0 +1,16 @@
+{% extends 'google_my_business/base.html' %}
+{% load static %}
+
+{% block content %}
+    <!-- Header Section -->
+    {% include 'google_my_business/components/header.html' %}
+
+    <!-- Storage Info Section -->
+    {% include 'google_my_business/components/storage_info.html' %}
+
+    <!-- Data Table Section -->
+    {% include 'google_my_business/components/data_table.html' %}
+
+    <!-- Pagination Section -->
+    {% include 'google_my_business/components/pagination.html' %}
+{% endblock %}

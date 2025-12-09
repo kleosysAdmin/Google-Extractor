@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Business Leads Scraper{% endblock %}</title>
+
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.jpg' %}">
+
+    <!-- CSS FILES -->
+    <link rel="stylesheet" href="{% static 'css/custom/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/custom/header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/custom/datatable.css' %}">
+    <link rel="stylesheet" href="{% static 'css/custom/modals.css' %}">
+</head>
+
+<body>
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <!-- Modal Containers -->
+    <div id="upload-modal" class="modal">
+        {% include 'scraper/components/upload_modal.html' %}
+    </div>
+
+    <div id="history-modal" class="modal">
+        {% include 'scraper/components/history_modal.html' %}
+    </div>
+
+    <!-- JQUERY  -->
+    <script src="{% static 'js/static/jquery.min.js' %}"></script>
+    
+    <!-- EXTERNAL LIBRARIES -->
+    <script src="{% static 'js/static/xlsx.full.min.js' %}"></script>
+
+    <!-- CUSTOM JAVASCRIPT FILES -->
+    <script src="{% static 'js/custom/api-client.js' %}"></script>
+    <script src="{% static 'js/custom/app-core.js' %}"></script>
+    <script src="{% static 'js/custom/ui-manager.js' %}"></script>
+    <script src="{% static 'js/custom/file-handler.js' %}"></script>
+</body>
+
+</html>

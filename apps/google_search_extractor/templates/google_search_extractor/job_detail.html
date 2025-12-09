@@ -1,0 +1,90 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+{% block title %}Job Detail{% endblock %}
+
+{% block content %}
+<div id="job-detail-container" data-job-id="{{ job_id }}">
+
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h3 id="job-keyword-title" class="mb-0">Loading...</h3>
+            <small class="text-muted">Job ID: {{ job_id }}</small>
+        </div>
+        <a href="{% url 'google_search_extractor:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="row mb-3 align-items-center">
+        <div class="col-md-8">
+            <p class="mb-1"><strong>Status:</strong> <span id="job-status-badge" class="text-capitalize">loading...</span></p>
+            <p class="mb-0"><strong>Results Found:</strong> <span id="url-count">0</span></p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <!-- Generate More Button -->
+            <button id="generate-more-btn" class="btn btn-info" data-job-id="{{ job_id }}">
+                <i class="bi bi-plus-circle"></i> Generate More
+            </button>
+            <!-- Restart Job Button (only for failed jobs) -->
+            <button id="restart-job-btn" class="btn btn-warning d-none" data-job-id="{{ job_id }}">
+                <i class="bi bi-arrow-clockwise"></i> Restart Job
+            </button>
+            <!-- Bulk Extract All -->
+            <button id="bulk-extract-all-btn" class="btn btn-primary" disabled>
+                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                <i class="bi bi-buildings"></i> Extract All
+            </button>
+            <a href="#" id="export-job-csv-link" class="btn btn-success disabled">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </a>
+        </div>
+    </div>
+    <div id="fetch-status" class="mt-2"></div>
+
+    <!-- Results Table Card -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="results-table" class="table table-hover" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>URL</th>
+                            <th>Header</th>
+                            <th>Company Name</th>
+                            <th>Emails</th>
+                            <th>Phones</th>
+                            <th>LinkedIn</th>
+                            <th>Facebook</th>
+                            <th>Instagram</th>
+                            <th>Twitter</th>
+                            <th>WhatsApp</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-tbody">
+                        <!-- Loader inserted by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NEW: Toast message -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+  <div id="action-toast" class="toast hide" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header text-white">
+      <strong class="me-auto" id="toast-title"></strong>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body" id="toast-body-content"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/custom/job-detail.js' %}"></script>
+{% endblock %}

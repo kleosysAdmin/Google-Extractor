@@ -1,0 +1,46 @@
+<div class="modal-content">
+    <div class="modal-header">
+        <h3>Bulk Keyword Upload</h3>
+        <span class="close">&times;</span>
+    </div>
+    <div class="modal-body">
+        <div class="upload-instructions">
+            <h4>How to prepare your file:</h4>
+            <ul>
+                <li>Create a CSV or Excel file with a column named <strong>"keyword"</strong></li>
+                <li>Each row should contain one search keyword</li>
+                <li>Example: "web development companies in mumbai"</li>
+            </ul>
+        </div>
+        
+        <div class="file-upload-area" id="file-upload-area">
+            <input type="file" id="modal-file-upload" accept=".csv,.xlsx,.xls">
+            <div class="upload-placeholder">
+                <div class="upload-icon"></div>
+                <span>Click to upload or drag and drop</span>
+                <small>Supports CSV, XLSX files</small>
+            </div>
+        </div>
+        
+        <!-- Keywords Preview -->
+        <div class="upload-preview" id="upload-preview" style="display: none;">
+            <h4>Keywords to be processed:</h4>
+            <div class="keywords-list" id="keywords-list"></div>
+            <div class="keywords-stats" id="keywords-stats"></div>
+        </div>
+        
+        <div class="upload-progress" id="upload-progress" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-details">
+                <span class="progress-text" id="progress-text">Processing...</span>
+                <span class="progress-count" id="progress-count"></span>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button id="cancel-upload" class="btn btn-secondary">Cancel</button>
+        <button id="start-bulk-scrape" class="btn btn-primary" disabled>Start Bulk Scrape</button>
+    </div>
+</div>

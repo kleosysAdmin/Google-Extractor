@@ -1,0 +1,8 @@
+{% extends 'google_search_extractor/base.html' %}
+{% block content %}
+<h2>Search Status</h2>
+<p>Status: {{ query.company_query_status }}</p>
+{% if query.company_query_status == 'done' %}
+    <a href="{% url 'result' pk=query.pk %}">View Results</a>
+{% endif %}
+{% endblock %}

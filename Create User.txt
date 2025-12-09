@@ -1,0 +1,10 @@
+http://127.0.0.1:8001/api/register/
+
+{
+    "users_first_name":"John",
+    "users_last_name": "Doe",
+    "users_phone_number": "1234567890",
+    "password": "john@123",
+    "confirm_password": "john@123",
+    "role": "admin"
+}

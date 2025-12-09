@@ -1,0 +1,16 @@
+{% extends 'scraper/base.html' %}
+{% load static %}
+
+{% block content %}
+    <!-- Header Section -->
+    {% include 'scraper/components/header.html' %}
+
+    <!-- Storage Info Section -->
+    {% include 'scraper/components/storage_info.html' %}
+
+    <!-- Data Table Section -->
+    {% include 'scraper/components/data_table.html' %}
+
+    <!-- Pagination Section -->
+    {% include 'scraper/components/pagination.html' %}
+{% endblock %}

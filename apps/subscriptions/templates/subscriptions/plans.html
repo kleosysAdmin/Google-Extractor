@@ -1,0 +1,123 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+
+{% block title %}Pricing Plans{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8f9fa;
+        margin: 0;
+        padding: 0;
+        color: #212529;
+    }
+    .pricing-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 30px;
+        max-width: 1200px;
+        margin: 50px auto;
+    }
+    .plan-card {
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 32px;
+        width: 320px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease-in-out;
+    }
+    .plan-card:hover {
+        transform: translateY(-5px);
+    }
+    .plan-card h3 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #495057;
+        margin: 0 0 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .plan-price {
+        font-size: 48px;
+        font-weight: 700;
+        color: #212529;
+        margin: 0;
+    }
+    .plan-price span {
+        font-size: 16px;
+        font-weight: 500;
+        color: #6c757d;
+    }
+    .plan-card .per-month {
+        font-size: 16px;
+        color: #6c757d;
+        margin: 4px 0 24px;
+    }
+    .plan-features {
+        list-style: none;
+        padding: 0;
+        margin: 24px 0;
+        border-top: 1px solid #e9ecef;
+        padding-top: 24px;
+        flex-grow: 1;
+    }
+    .plan-features li {
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        margin-bottom: 16px;
+        color: #495057;
+    }
+    .plan-features li .icon {
+        color: #0d6efd;
+        font-weight: bold;
+        margin-right: 12px;
+        font-size: 20px;
+    }
+    .upgrade-button {
+        display: inline-block;
+        background-color: #ffffff;
+        color: #212529;
+        border: 1px solid #adb5bd;
+        border-radius: 6px;
+        padding: 12px 24px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+        margin-top: auto;
+    }
+    .upgrade-button:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+
+<div class="pricing-container">
+    {% for plan in plans %}
+    <div class="plan-card">
+        <h3>{{ plan.subscription_plan_name }}</h3>
+        <p class="plan-price">${{ plan.subscription_plan_price|floatformat:0 }}</p>
+        <p class="per-month">per month</p>
+
+        <ul class="plan-features">
+            <li><span class="icon">&#10003;</span> <strong>{{ plan.subscription_plan_credits|floatformat:"-3g" }}</strong> &nbsp;API Credits</li>
+            <li><span class="icon">&#10003;</span> <strong>{{ plan.concurrent_threads }}</strong> &nbsp;Concurrent Threads</li>
+            <li><span class="icon">&#10003;</span> Geotargeting: {{ plan.geotargeting }}</li>
+        </ul>
+
+        <a href="{% url 'subscriptions:payment_step_1' %}?plan_id={{ plan.subscription_plan_id }}" class="upgrade-button">Upgrade</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+ 

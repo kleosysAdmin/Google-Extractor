@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Unauthorized Access</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="alert alert-warning">
+            <h1>Access Denied (403)</h1>
+            <p>You do not have the required permissions to view this page. You have been redirected to your home dashboard.</p>
+        </div>
+        <a href="{% url 'logout' %}" class="btn btn-primary">Go to Login</a>
+    </div>
+</body>
+</html>

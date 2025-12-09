@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Leads Scraper</title>
+    <!-- Link to your CSS file -->
+    <link rel="stylesheet" href="{% static 'css/custom/gmbscrape.css' %}">
+</head>
+<body>
+
+    <!-- This is the loading screen that shows during scraping -->
+    <div id="loading-overlay" class="loading-hidden">
+        <div class="loader"></div>
+        <p>Scraping in progress, this may take a few minutes...</p>
+    </div>
+
+    <!-- Main container for the application -->
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <button id="download-csv" class="btn">Download CSV</button>
+                <button id="download-xlsx" class="btn">Download XLSX</button>
+            </div>
+           <div class="header-right">
+                <div class="search-container">
+                    <input type="text" id="search-input" placeholder="e.g., web development in new york">
+                    <button id="search-btn" class="btn">Search</button>
+                </div>
+            </div>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="sortable">Name <span>▲</span></th>
+                        <th class="sortable">Address <span>▲</span></th>
+                        <th class="sortable">Phone Number <span>▲</span></th>
+                        <th class="sortable">Website <span>▲</span></th>
+                        <th class="sortable">Rating <span>▲</span></th>
+                        <th class="sortable">Reviews <span>▲</span></th>
+                        <th class="sortable">Scraped At <span>▲</span></th> 
+                    </tr>
+                </thead>
+                <tbody id="leads-table-body">
+                    <!-- Data from your Django API will be loaded here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- CDN for XLSX library (required for Excel downloads) -->
+    <script src="{% static 'js/static/xlsx.full.min.js' %}"></script>
+    
+    <!-- Link to your JavaScript file -->
+    <script src="{% static 'js/custom/gmbscrape.js' %}"></script>
+</body>
+</html>

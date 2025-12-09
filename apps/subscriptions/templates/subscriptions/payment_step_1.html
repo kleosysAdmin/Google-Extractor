@@ -1,0 +1,119 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+
+{% block title %}Step 1: Billing Information{% endblock %}
+
+{% block content %}
+<style>
+    /* Aapke base.html se aane wale styles ke alawa specific styles */
+    .payment-container { max-width: 800px; margin: 2rem auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .steps { display: flex; justify-content: space-around; margin-bottom: 30px; }
+    .step { text-align: center; }
+    .step .number { width: 40px; height: 40px; line-height: 40px; border-radius: 50%; background: #eee; color: #888; display: inline-block; font-size: 20px; }
+    .step.active .number { background: #5a006d; color: #fff; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .form-actions { text-align: right; margin-top: 30px; }
+    .next-btn { background: #5a006d; color: white; border: none; padding: 10px 25px; border-radius: 5px; cursor: pointer; }
+    /* Naye validation styles */
+    .form-control.is-invalid { border-color: #dc3545; }
+    .invalid-feedback { color: #dc3545; font-size: 0.875em; }
+</style>
+
+<div class="payment-container">
+    <h3>3 easy steps to upgrade your account</h3>
+    <div class="steps">
+        <div class="step active"><span class="number">1</span><p>Billing information</p></div>
+        <div class="step"><span class="number">2</span><p>Payment information</p></div>
+        <div class="step"><span class="number">3</span><p>Confirmation</p></div>
+    </div>
+
+    <!-- Form ko ID di gayi hai aur novalidate attribute add kiya gaya hai -->
+    <form id="billingForm" action="{% url 'subscriptions:payment_step_1' %}" method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-grid">
+        <!-- First Name -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_first_name" name="billing_information_first_name" placeholder="Your first name" required value="{{ billing_data.billing_information_first_name|default:'' }}">
+            <div class="invalid-feedback">First name is required.</div>
+        </div>
+
+        <!-- Last Name -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_last_name" name="billing_information_last_name" placeholder="Your last name" required value="{{ billing_data.billing_information_last_name|default:'' }}">
+            <div class="invalid-feedback">Last name is required.</div>
+        </div>
+
+        <!-- Email -->
+        <div>
+            <input type="email" class="form-control" id="billing_information_email" name="billing_information_email" placeholder="Your E-mail" required value="{{ billing_data.billing_information_email|default:'' }}">
+            <div class="invalid-feedback">Please enter a valid email address.</div>
+        </div>
+
+        <!-- Phone Number -->
+        <div>
+            <input type="tel" class="form-control" id="billing_information_phone_number" name="billing_information_phone_number" placeholder="Your phone number" required value="{{ billing_data.billing_information_phone_number|default:'' }}">
+            <div class="invalid-feedback">Please enter a valid phone number.</div>
+        </div>
+
+        <!-- GSTIN -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_gstin" name="billing_information_gstin" placeholder="GSTIN" value="{{ billing_data.billing_information_gstin|default:'' }}">
+            <div class="invalid-feedback">Invalid GSTIN format.</div>
+        </div>
+
+        <!-- Company -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_company" name="billing_information_company" placeholder="Company" value="{{ billing_data.billing_information_company|default:'' }}">
+        </div>
+
+        <!-- Country -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_country" name="billing_information_country" placeholder="Country" required value="{{ billing_data.billing_information_country|default:'' }}">
+            <div class="invalid-feedback">Country is required.</div>
+        </div>
+
+        <!-- State -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_state" name="billing_information_state" placeholder="State" required value="{{ billing_data.billing_information_state|default:'' }}">
+            <div class="invalid-feedback">State is required.</div>
+        </div>
+
+        <!-- City -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_city" name="billing_information_city" placeholder="City" required value="{{ billing_data.billing_information_city|default:'' }}">
+            <div class="invalid-feedback">City is required.</div>
+        </div>
+
+        <!-- Postal Code -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_postal_code" name="billing_information_postal_code" placeholder="Postal code" required value="{{ billing_data.billing_information_postal_code|default:'' }}">
+            <div class="invalid-feedback">Postal code is required.</div>
+        </div>
+
+        <!-- Address 1 -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_address_1" name="billing_information_address_1" placeholder="Address 1" required value="{{ billing_data.billing_information_address_1|default:'' }}">
+            <div class="invalid-feedback">Address is required.</div>
+        </div>
+
+        <!-- Address 2 -->
+        <div>
+            <input type="text" class="form-control" id="billing_information_address_2" name="billing_information_address_2" placeholder="Address 2" value="{{ billing_data.billing_information_address_2|default:'' }}">
+        </div>
+        </div>
+        <!-- General Form Error Message -->
+        <div id="formError" class="text-danger mt-3" style="display: none;">
+            Please correct the highlighted fields before continuing.
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" id="nextBtn" class="next-btn">Next &nbsp; &rarr;</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Nayi validation script ko yahan load karein -->
+<script src="{% static 'js/custom/payment_step_1.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,3 @@
+INSERT INTO roles (roles_keys, roles_name, roles_is_active, roles_is_deleted, roles_created_at, roles_updated_at) 
+VALUES 
+('admin', 'Administrator', TRUE, FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);

@@ -1,0 +1,88 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+
+{% block title %}Combined Downloads{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Combined Extractor Downloads</h1>
+        <a href="{% url 'google_search_extractor:new_search' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> New Bulk Search
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Recent Combined Searches</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="combined-searches-table">
+                    <thead>
+                        <tr>
+                            <th>Sr. No.</th>
+                            <th>Created At</th>
+                            <th>Overall Status</th>
+                            <th>Search Extractor</th>
+                            <th>GMB Extractor</th>
+                            <th>Company Extractor</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for detail in searches_with_details %}
+                        {% with search=detail.job %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            
+                            <td>{{ search.created_at|date:"Y-m-d H:i:s" }}</td>
+                            <td>
+                                <span class="badge bg-primary">{{ search.status|upper }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">{{ search.search_extractor_batch.searchjob_status|default:'N/A' }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">{{ search.gmb_extractor_batch.scrape_jobs_status|default:'N/A' }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">{{ search.company_extractor_batch.bulk_search_job_status|default:'N/A' }}</span>
+                            </td>
+                            <td>
+                                {% if search.status == 'completed' %}
+                                    <a href="{% url 'combined_file_download:download_combined' search.combined_id %}" class="btn btn-success btn-sm">
+                                        <i class="bi bi-download me-1"></i> Download
+                                    </a>
+                                {% else %}
+                                    <button class="btn btn-secondary btn-sm" disabled>
+                                        <i class="bi bi-hourglass-split me-1"></i> Pending
+                                    </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Simple refresh button for now
+    // A more advanced solution would use websockets
+    const refreshButton = document.createElement('button');
+    refreshButton.className = 'btn btn-outline-secondary btn-sm ms-2';
+    refreshButton.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
+    refreshButton.addEventListener('click', () => {
+        location.reload();
+    });
+    document.querySelector('.card-header').appendChild(refreshButton);
+});
+</script>
+{% endblock %}

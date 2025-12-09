@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Company Extractor</title>
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f4f4f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type=text],
+        input[type=number],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 6px 0 18px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box; /* Important */
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            background: #007BFF;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        h2 {
+            text-align: center;
+            color: #0056b3;
+        }
+
+        .recent-searches {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .recent-searches h2 {
+            text-align: left;
+            font-size: 1.2em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Company Extractor</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="recent-searches">
+            <h2>Recent Searches</h2>
+            {% if recent_queries %}
+                <table id="recentSearchesTable" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Company Name</th>
+                            <th>Searched On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for query in recent_queries %}
+                        <tr>
+                            <td><a href="{% url 'extractor:result' pk=query.pk %}">{{ query.query_text }}</a></td>
+                            <td>{{ query.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No recent searches found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script type="text/javascript" charset="utf8" src="https://code.jquery.com/jquery-3.5.1.js"></script>
+    <!-- DataTables -->
+    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#recentSearchesTable').DataTable({
+                "order": [[ 1, "desc" ]] // Sort by the second column (date) in descending order
+            });
+        });
+    </script>
+</body>
+</html>

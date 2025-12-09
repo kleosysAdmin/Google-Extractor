@@ -1,0 +1,42 @@
+Project Documentation - Google Extractor.
+
+Django Settings
+
+Firstly Make sure that all the __pycache__ folders in all django-apps/migrations exists needs to be deleted and any migration files as well eg: 001_initial.py etc however make sure that __init__.py is not deleted
+Make env with command py -m venv venv. Activate with command venv\Scripts\activate
+Run command pip install -r requirements.txt
+Make a database with name google_extractor as database name
+Run Command py manage.py makemigrations
+Run py manage.py migrate
+Run SQL command 
+INSERT INTO roles (roles_keys, roles_name, roles_is_active, roles_is_deleted, roles_created_at, roles_updated_at) 
+VALUES 
+('admin', 'Administrator', TRUE, FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+
+Open a new terminal on the same location and activate the venv there as well
+Run Command celery -A google_extractor worker -l info -P gevent -c 2 -Q gmb_tasks,gse_tasks,default  in terminal 1
+Run Command py manage.py runserver 8001 in terminal 2.
+Go to localhost:8001/api/register/
+Make a post request with data below
+{
+  "users_first_name": "John",
+  "users_last_name": "Doe",
+  "users_phone_number": "1234567890",
+  "password": "secure_password",
+  "confirm_password": "secure_password",
+  "role": "admin"
+}
+
+Login using users_phone_number and password on the base url
+
+
+
+
+Scrapper API USAGE Per Search Request
+
+1. A single Search Query in Google Search Extractor will consume 400 to 600 Credits Based on the urls extracted
+
+2. A single search query in Google My business consumes 0 Credits
+
+3. A single Search Query in Company Extractor takes 200 to 400 Credits maximum

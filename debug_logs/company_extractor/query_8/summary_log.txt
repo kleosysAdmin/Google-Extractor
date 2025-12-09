@@ -1,0 +1,7 @@
+--- New Debug Session Started at 2025-12-08 06:52:33.370210+00:00 ---
+[2025-12-08 06:52:33] --- Starting comprehensive search for: 'Crown' ---
+[2025-12-08 06:52:49] Found 1 ZaubaCorp results
+[2025-12-08 06:52:49] Found discovered name: CROWN AIRLINES LIMITED
+[2025-12-08 06:52:49] Found founded year: 1997-08-26
+[2025-12-08 06:52:49] Official website found: https://flycrown.com.tr/
+[2025-12-08 06:52:49] --- Search completed successfully ---

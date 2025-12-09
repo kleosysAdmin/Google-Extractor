@@ -1,0 +1,12 @@
+--------- Unresolved Challenges ------------
+ 
+1. The Company Extractor is still not enough accurate. When searching for a low tier company and sometimes mid tier company as well the company details are fetched incorrect. Also in some cases the company details are not even found. 
+When we have two companies with similar naming pattern then the best match is found and others are not noted.
+ 
+2. The Google Search Extractor finds company name through footer which generally gives not accurate data in most cases.
+ 
+3. A temporary fix is done to remove and filter listing websites and agent websites like justdial but a more dynamic approach for the same is needed
+ 
+------------- Methods Need to tried -------------
+We can try using lilpostal to make the data more accurate while fetch physical addresses for companies
+Scapy can be used to allow and make more dynamic approach to find the company names which will be helpful as well

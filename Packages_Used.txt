@@ -1,0 +1,46 @@
+Libraries Used(Common in all the features(GMB,GSE,GCE)) :- 
+
+Requests :- A standard library for making HTTP requests to fetch web page content for scraping and interacting with the Google Search API.
+
+Beautiful Soup :- A library for parsing HTML and XML documents. It creates a parse tree from page source code that can be used to extract data from HTML.
+
+Pandas :-  A powerful data analysis and manipulation library, used here specifically for creating and managing Excel file exports.
+
+Fake User-Agent :- Used to generate random User-Agent strings for web scraping, making the scraper appear more like a real web browser and reducing the chance of being blocked.
+
+Selenium - Used for fetching pages with or without proxy 
+
+re (Regular Expressions): Websites ke text mein se email address ka pattern dhundhkar nikalne ke liye.
+
+Django Rest Framework - Used to create APIs 
+
+------ Packages Only Used for Google Search Extraction -----
+
+
+Phonenumbers - The package is used to find patterns for phone numbers even with a specific country code. 
+
+Celery - Used for making sure that multiple process of jobs run on different threads. And together in async manner
+
+csv - Used to read and Write csv files 
+
+psycopg, psycopg2, psycopg-binary - Used to make connection with Postgres DB.
+
+---- Packages Used only for Google My Business -------
+
+
+Webdriver Manager: Selenium ke liye zaroori ChromeDriver ko automatically download aur manage karne ke liye.
+
+threading: Scraping ke lambe process ko background mein chalane ke liye, taaki website freeze na ho.
+
+
+
+
+------------------------ Packages Tried but no longer in Used ------------------------
+
+google_search - Used to make direct google scrape request however as at it core it was itself using request and beautifulsoup hence we replaced it with request and beautifulsoup4
+
+ddgs - this is a package used to make request over http over the search engine duckduckgo. The fetching of api was successful however the search results were ranked on duckduck go and we needed to use google as Google is a more reliable search engine.
+
+microsoft-bing-websearch - similar to duckduck go it was used to fetch data over bing and due to the similar reasons as ddgs we didnt took those in use.
+
+gspread - Features: Open a spreadsheet by title, key or URL. Read, write, and format cell ranges. Sharing and access control. Batching updates. Not used as we replaced it with pandas and inbuilt python csv module

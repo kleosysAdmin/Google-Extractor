@@ -1,0 +1,218 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+
+{% block title %}Results for: {{ company_query.company_query_discovered_name|default:company_query.company_query_query_text }} - Google Company
+Extractor{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Results for: "{{ company_query.company_query_query_text }}"</h1>
+        </div>
+        <div>
+            {% if company_query.company_query_status == 'completed' or company_query.company_query_status == 'done' %}
+            <a href="{% url 'download_single_csv' pk=company_query.pk %}" class="btn btn-success me-2">
+                <i class="bi bi-download me-1"></i> Download CSV
+            </a>
+            <a href="{% url 'download_single_xlsx' pk=company_query.pk %}" class="btn btn-success">
+                <i class="bi bi-file-excel me-1"></i> Download Excel
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Company Profile -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-building me-2"></i>Company Profile</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-2"><strong>Official Name:</strong></p>
+                    <p>{{ company_query.company_query_discovered_name|default:"Not found" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-2"><strong>Founder(s):</strong></p>
+                    <p>{{ company_query.company_query_founder_name|default:"Not found" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-2"><strong>Founded Year:</strong></p>
+                    <p>{{ company_query.company_query_founded_year|default:"Not found" }}</p>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!-- Aggregated Contact Information -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-telephone me-2"></i>Aggregated Contact Information</h5>
+        </div>
+        <div class="card-body">
+            <!-- Official Website -->
+
+            <div class="mb-3">
+                <h6><strong>Official Website</strong></h6>
+                {% if agg.official_link %}
+                <a href="{{ agg.official_link }}" target="_blank" class="text-decoration-none">
+                    {{ agg.official_link }}
+                </a>
+                {% else %}
+                <span class="text-muted">Not found</span>
+                {% endif %}
+            </div>
+
+
+            <!-- Emails -->
+
+            <div class="mb-3">
+                <h6><strong>Emails</strong></h6>
+                {% if agg.emails %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for email in agg.emails %}
+                    <span class="badge bg-primary">{{ email }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <span class="text-muted">Not found</span>
+                {% endif %}
+            </div>
+
+            <!-- Phones -->
+
+            <div class="mb-3">
+                <h6><strong>Phones</strong></h6>
+                {% if agg.phones %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for phone in agg.phones %}
+                    <span class="badge bg-success">{{ phone }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <span class="text-muted">Not found</span>
+                {% endif %}
+            </div>
+
+            <!-- Addresses -->
+            <div class="mb-3">
+                <h6><strong>Addresses</strong></h6>
+                {% if agg.addresses %}
+                <div class="list-group">
+                    {% for address in agg.addresses %}
+                    <div class="list-group-item">
+                        <small>{{ address }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <span class="text-muted">Not found</span>
+                {% endif %}
+            </div>
+
+            <!-- Social Media -->
+            <div class="mb-3">
+                <h6><strong>Social Media</strong></h6>
+
+                {% if agg.socials %}
+                <div class="row">
+                    {% for social in agg.socials %}
+                    <div class="col-md-6 mb-2">
+                        <small><b>{{ social.platform_name }}:</b></small>
+                        {% for link in social.links %}
+                        <div>
+                            <a href="{{ link.0 }}" target="_blank" class="text-decoration-none small">
+                                {{ link.0 }}
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <span class="text-muted">Not found</span>
+                {% endif %}
+            </div>
+
+            <!-- Registration Numbers -->
+            <div class="mb-3">
+                <h6><strong>Registration Number / CIN Number</strong></h6>
+                {% if agg.registration_numbers %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for reg in agg.registration_numbers %}
+                    <span class="badge bg-info">{{ reg }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <span class="text-muted">Not found</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Zaupcrop other details Information -->
+
+    {% if agg.other_details %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Additional Details (from ZaubaCorp)</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for key, value in agg.other_details.items %}
+                <div class="col-md-4 mb-3">
+                    <p class="mb-0"><strong>{{ key }}</strong></p>
+                    <span>{{ value|default:"N/A" }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+
+    <!-- All Scraped Sources -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-globe me-2"></i>All Scraped Sources ({{ all_sites|length }})</h5>
+        </div>
+        <div class="card-body">
+            <div class="list-group">
+                {% for site in all_sites %}
+                <div class="list-group-item">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6 class="mb-1">
+                                {% if site.extracted_site_is_official %}
+                                <span class="badge bg-success me-2">Official</span>
+                                {% endif %}
+                                <a href="{{ site.extracted_site_url }}" target="_blank" class="text-muted small text-decoration-none">
+                                    {{ site.extracted_site_url }}
+                                </a>
+                            </h6>
+
+                        </div>
+                        <div class="col-md-4">
+                            {% for contact in site.contacts.all %}
+                            {% if contact.contact_info_emails or contact.contact_info_phones or contact.contact_info_addresses != "No address available" %}
+                            <span class="badge bg-success">Contact Info Found</span>
+                            {% else %}
+                            <span class="badge bg-secondary">No specific contact info</span>
+                            {% endif %}
+                            {% empty %}
+                            <span class="badge bg-secondary">No contact info</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}  

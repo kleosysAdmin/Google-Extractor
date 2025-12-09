@@ -1,0 +1,109 @@
+utils.py
+
+
+
+# def make_scraperapi_request(url, is_google=False):
+#     """
+#     Makes a request through ScraperAPI.
+#     --- MODIFIED to use JS rendering and wait for specific content on Google searches. ---
+#     """
+#     params = {
+#         'api_key': settings.SCRAPER_API_KEY,
+#         'url': url,
+#         'country_code': 'us'
+#     }
+    
+#     # --- CRITICAL CHANGE: ---
+#     # For Google searches, enable full browser rendering and wait for our target element.
+#     if is_google:
+#         params['render'] = 'true'
+#         # This tells ScraperAPI to wait until an element matching this CSS selector is visible.
+#         # The JSON we want is inside a <code> tag, which is inside a <pre> tag.
+#         params['wait_for_selector'] = 'pre code'
+        
+#     try:
+#         # Increase the timeout significantly to allow for JS rendering and AI generation.
+#         response = requests.get('http://api.scraperapi.com', params=params, timeout=150)
+#         response.raise_for_status()
+#         return response
+#     except requests.exceptions.RequestException as e:
+#         print(f"[ERROR] ScraperAPI request failed for {url}. Error: {e}")
+#         return None
+
+
+# def make_scraperapi_request(url, is_google=False, premium=False):
+#     """
+#     Makes a request through ScraperAPI, now with support for premium proxies.
+#     """
+#     params = {
+#         'api_key': settings.SCRAPER_API_KEY,
+#         'url': url,
+#         'country_code': 'us'
+#     }
+    
+#     if is_google:
+#         params['render'] = 'true'
+
+#     # --- CRITICAL FIX: Add the premium flag when requested ---
+#     if premium:
+#         params['premium'] = 'true'
+        
+#     try:
+#         # Using a long timeout for potentially slow residential proxies and JS rendering
+#         response = requests.get('http://api.scraperapi.com', params=params, timeout=180)
+#         response.raise_for_status()
+#         return response
+#     except requests.exceptions.RequestException as e:
+#         print(f"[ERROR] ScraperAPI request failed for {url}. Error: {e}")
+#         return None
+
+
+
+
+
+
+def _parse_ai_overview_html(html):
+    """
+    A helper function to parse HTML and extract structured data or disambiguation options.
+    This logic is now centralized to be reused by multiple queries.
+    """
+    if not html:
+        return {'status': 'not_found', 'data': {'error': 'HTML content was empty.'}}
+
+    soup = BeautifulSoup(html, 'html.parser')
+    
+    # Check for disambiguation first
+    disambiguation_json_block = soup.find('code')
+    if disambiguation_json_block:
+        try:
+            # The HTML file shows the AI is returning a JSON blob inside a <code> tag
+            data = json.loads(disambiguation_json_block.string)
+            if data.get('eta_solutions_companies') or data.get('similar_sounding_companies'):
+                options = []
+                # Combine all found companies into a list for the user to choose from
+                all_companies = data.get('eta_solutions_companies', []) + data.get('similar_sounding_companies', [])
+                for company in all_companies:
+                    if company.get('name'):
+                         # Create a more descriptive text for the user
+                        desc = company.get('industry') or company.get('description', '')
+                        options.append({'text': f"{company['name']} ({desc[:50]}...)", 'query': company['name']})
+                
+                if options:
+                    print(f"[INFO] Disambiguation JSON found. Presenting {len(options)} options.")
+                    return {'status': 'disambiguation', 'options': options}
+        except (json.JSONDecodeError, AttributeError):
+            print("[WARNING] Found a <code> block but failed to parse it as JSON.")
+
+    # If no disambiguation, look for the standard AI overview container
+    ai_container = soup.select_one('div.i8aT3c, div[data-sgrd], div.LGOjhe')
+    if not ai_container:
+        return {'status': 'not_found', 'data': {}}
+
+    extracted_data = {}
+    
+    data_rows = ai_container.select('div.PZPZlf, div.d53xlf')
+  
+    if not extracted_data:
+        return {'status': 'not_found', 'data': {}}
+        
+    return {'status': 'success', 'data': extracted_data}

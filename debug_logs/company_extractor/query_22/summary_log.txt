@@ -1,0 +1,8 @@
+--- New Debug Session Started at 2025-12-08 07:48:55.912452+00:00 ---
+[2025-12-08 07:48:55] --- Starting comprehensive search for: 'itvedant education' ---
+[2025-12-08 07:49:42] Found 1 ZaubaCorp results
+[2025-12-08 07:49:42] Found discovered name: ITVEDANT EDUCATION PRIVATE LIMITED
+[2025-12-08 07:49:42] Found directors/founders: Swapnil Sunil Gondkar, Mayuresh Yashwant Naik
+[2025-12-08 07:49:42] Found founded year: 2019-11-05
+[2025-12-08 07:49:42] Official website found: https://www.itvedant.com/
+[2025-12-08 07:49:42] --- Search completed successfully ---

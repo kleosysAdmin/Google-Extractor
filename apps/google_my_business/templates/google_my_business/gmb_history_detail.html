@@ -1,0 +1,106 @@
+{% extends 'google_search_extractor/base.html' %}
+{% load static %}
+{% block title %}GMB - Search Results{% endblock %}
+
+{% block content %}
+<div id="gmb-detail-container" data-search-id="{{ search_id }}">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h3 id="query-placeholder" class="mb-0">Loading...</h3>
+            <small class="text-muted">Search ID: {{ search_id }}</small>
+        </div>
+        <div>
+            <button id="bulk-extract-all-btn" class="btn btn-primary me-2" disabled>
+                <span id="bulk-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                <i class="bi bi-buildings me-1"></i> Extract All Companies
+            </button>
+            <a href="#" id="export-csv-link" class="btn btn-success disabled me-2">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </a>
+            <a href="{% url 'google_my_business:gmb_history_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back to History</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Scraped Business Leads (<span id="results-count">0</span>)</h5>
+                <div class="d-flex align-items-center">
+                    <span id="live-indicator" class="badge bg-success me-2">
+                        <i class="bi bi-broadcast"></i> Live Updates
+                    </span>
+                    <small class="text-muted">Auto-refreshing every 5 seconds</small>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="gmb-results-table" class="table table-hover" style="width:100%">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="min-width: 250px;">Business Name</th>
+                            <th style="min-width: 300px;">Address</th>
+                            <th style="min-width: 150px;">Phone</th>
+                            <th style="min-width: 200px;">Email</th>
+                            <th style="min-width: 250px;">Website</th>
+                            <th style="width: 10%;">Rating</th>
+                            <!-- 'Actions' -->
+                            <th style="min-width: 120px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-tbody">
+                        <tr>
+                            <!-- colspan="7" -->
+                            <td colspan="7" class="text-center p-5">
+                                <div class="spinner-border text-primary" role="status"></div>
+                                <p class="mt-2">Loading scraped leads...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <div id="pagination-summary" class="text-muted"></div>
+            <nav id="pagination-controls"></nav>
+        </div>
+    </div>
+</div>
+
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+  <div id="action-toast" class="toast hide" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header text-white">
+      <strong class="me-auto" id="toast-title"></strong>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body" id="toast-body-content">
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.table-row-new {
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+<script src="{% static 'js/custom/gmb-history-detail.js' %}"></script>
+{% endblock %}

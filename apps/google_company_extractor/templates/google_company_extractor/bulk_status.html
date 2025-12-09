@@ -1,0 +1,6 @@
+{% extends 'google_search_extractor/base.html' %}
+{% block content %}
+<h2>Bulk Search Status</h2>
+<p>Progress: {{ progress }}%</p>
+<p>Completed: {{ completed_queries }}/{{ total_queries }}</p>
+{% endblock %}
